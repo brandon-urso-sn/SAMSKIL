@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Federal SAM Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --infinite-blue: #032D42;
+    --infinite-blue-deep: #021E2E;
+    --dark-teal: #044355;
+    --wasabi: #63DF4E;
+    --wasabi-dim: rgba(99, 223, 78, 0.15);
+    --wasabi-glow: rgba(99, 223, 78, 0.3);
+    --sn-green: #81B5A1;
+    --white: #FFFFFF;
+    --light-gray: #F4F4F4;
+    --med-gray: #D3D3D3;
+    --text-secondary: #8FA8B7;
+    --card-bg: rgba(4, 67, 85, 0.45);
+    --card-border: rgba(99, 223, 78, 0.12);
+    --card-hover-border: rgba(99, 223, 78, 0.35);
+    --glass: rgba(255,255,255,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', Calibri, sans-serif;
+    background: var(--infinite-blue-deep);
+    color: var(--white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── Ambient background ── */
+  .bg-orbs {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .bg-orbs .orb {
+    position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12;
+    animation: orbFloat 20s ease-in-out infinite alternate;
+  }
+  .bg-orbs .orb:nth-child(1) { width: 600px; height: 600px; background: var(--wasabi); top: -10%; left: -5%; animation-duration: 22s; }
+  .bg-orbs .orb:nth-child(2) { width: 500px; height: 500px; background: var(--sn-green); bottom: -15%; right: -10%; animation-duration: 18s; animation-delay: -5s; }
+  .bg-orbs .orb:nth-child(3) { width: 350px; height: 350px; background: var(--dark-teal); top: 40%; left: 50%; animation-duration: 25s; animation-delay: -10s; opacity: 0.2; }
+  @keyframes orbFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -30px) scale(1.1); }
+    100% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* ── Top Nav ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(3, 45, 66, 0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0 40px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topnav-logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+  .topnav-logo .sn-icon {
+    width: 32px; height: 32px; background: var(--wasabi);
+    border-radius: 8px; display: grid; place-items: center;
+    font-weight: 800; font-size: 14px; color: var(--infinite-blue);
+  }
+  .topnav-links { display: flex; gap: 6px; }
+  .topnav-links a {
+    color: var(--text-secondary); text-decoration: none; font-size: 13px;
+    padding: 6px 14px; border-radius: 6px; transition: all 0.2s;
+    font-weight: 500;
+  }
+  .topnav-links a:hover, .topnav-links a.active {
+    color: var(--white); background: var(--wasabi-dim);
+  }
+  .topnav-links a.active { color: var(--wasabi); }
+  .topnav-right { display: flex; align-items: center; gap: 16px; }
+  .topnav-time { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .topnav-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--wasabi), var(--sn-green));
+    display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    color: var(--infinite-blue);
+  }
+
+  /* ── Main wrapper ── */
+  .main { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 0 40px 80px; }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 56px 0 40px; text-align: center;
+    animation: fadeUp 0.8s ease-out;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--wasabi-dim); border: 1px solid var(--card-border);
+    border-radius: 100px; padding: 6px 18px 6px 8px;
+    font-size: 12px; font-weight: 600; color: var(--wasabi);
+    margin-bottom: 20px; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .hero-badge .pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--wasabi);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.4); } }
+  .hero h1 {
+    font-family: 'Outfit', sans-serif; font-weight: 800;
+    font-size: clamp(36px, 5vw, 56px); line-height: 1.1;
+    letter-spacing: -2px; margin-bottom: 16px;
+  }
+  .hero h1 .green { color: var(--wasabi); }
+  .hero p { font-size: 17px; color: var(--text-secondary); max-width: 520px; margin: 0 auto 32px; line-height: 1.6; }
+
+  /* ── Search Bar ── */
+  .search-wrap {
+    max-width: 580px; margin: 0 auto; position: relative;
+  }
+  .search-wrap input {
+    width: 100%; padding: 16px 20px 16px 52px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 14px; color: var(--white); font-size: 15px;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: all 0.3s;
+  }
+  .search-wrap input::placeholder { color: var(--text-secondary); }
+  .search-wrap input:focus {
+    border-color: var(--wasabi); box-shadow: 0 0 0 3px var(--wasabi-dim);
+  }
+  .search-wrap .search-icon {
+    position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+    color: var(--text-secondary); pointer-events: none;
+  }
+
+  /* ── Quick Stats ── */
+  .quick-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin: 40px 0 48px;
+    animation: fadeUp 0.8s ease-out 0.15s both;
+  }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 22px 20px;
+    transition: all 0.3s; cursor: default;
+  }
+  .stat-card:hover { border-color: var(--card-hover-border); transform: translateY(-2px); }
+  .stat-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; margin-bottom: 8px; }
+  .stat-value { font-family: 'Outfit', sans-serif; font-size: 32px; font-weight: 700; color: var(--wasabi); }
+  .stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* ── Section Headers ── */
+  .section { margin-bottom: 48px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700;
+    letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--wasabi-dim); display: grid; place-items: center; font-size: 16px;
+  }
+  .section-action {
+    font-size: 13px; color: var(--wasabi); text-decoration: none;
+    font-weight: 600; display: flex; align-items: center; gap: 4px;
+    transition: gap 0.2s;
+  }
+  .section-action:hover { gap: 8px; }
+
+  /* ── Card Grid ── */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 24px;
+    transition: all 0.35s cubic-bezier(.22,.68,0,1);
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--wasabi-dim), transparent);
+    opacity: 0; transition: opacity 0.35s;
+  }
+  .card:hover { border-color: var(--card-hover-border); transform: translateY(-3px); }
+  .card:hover::before { opacity: 1; }
+  .card > * { position: relative; z-index: 1; }
+
+  .card-tag {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 3px 10px; border-radius: 100px; margin-bottom: 12px;
+  }
+  .tag-kb { background: rgba(99,223,78,0.15); color: var(--wasabi); }
+  .tag-new { background: rgba(255,180,0,0.15); color: #FFB400; }
+  .tag-training { background: rgba(100,180,255,0.15); color: #64B4FF; }
+  .tag-cve { background: rgba(255,100,100,0.15); color: #FF6464; }
+  .tag-share { background: rgba(160,120,255,0.15); color: #A078FF; }
+  .tag-onboard { background: rgba(0,200,180,0.15); color: #00C8B4; }
+  .tag-hot { background: rgba(255,100,100,0.2); color: #FF6464; }
+
+  .card-title { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 16px; margin-bottom: 8px; line-height: 1.3; }
+  .card-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px; }
+  .card-meta { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--text-secondary); }
+  .card-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-secondary); }
+
+  /* ── CVE Table ── */
+  .cve-table-wrap {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .cve-table { width: 100%; border-collapse: collapse; }
+  .cve-table th {
+    text-align: left; padding: 14px 20px; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;
+    color: var(--text-secondary); background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .cve-table td {
+    padding: 14px 20px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .cve-table tr:hover td { background: rgba(99,223,78,0.03); }
+  .cve-table tr:last-child td { border-bottom: none; }
+  .severity {
+    display: inline-block; padding: 3px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+  }
+  .sev-critical { background: rgba(255,60,60,0.15); color: #FF3C3C; }
+  .sev-high { background: rgba(255,140,0,0.15); color: #FF8C00; }
+  .sev-medium { background: rgba(255,200,0,0.15); color: #FFC800; }
+  .status-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 600;
+  }
+  .status-active { background: rgba(255,60,60,0.12); color: #FF6464; }
+  .status-monitoring { background: rgba(255,180,0,0.12); color: #FFB400; }
+  .status-resolved { background: rgba(99,223,78,0.12); color: var(--wasabi); }
+
+  /* ── Knowledge Share / Timeline ── */
+  .ks-timeline { display: flex; flex-direction: column; gap: 0; }
+  .ks-item {
+    display: grid; grid-template-columns: 60px 1fr; gap: 0;
+    position: relative; cursor: pointer;
+  }
+  .ks-date {
+    text-align: center; padding: 20px 0;
+    position: relative;
+  }
+  .ks-date::after {
+    content: ''; position: absolute; right: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--card-border);
+  }
+  .ks-date .day { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 20px; color: var(--wasabi); }
+  .ks-date .month { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); font-weight: 600; }
+  .ks-dot {
+    position: absolute; right: -5px; top: 28px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--wasabi); border: 2px solid var(--infinite-blue-deep);
+    z-index: 2;
+  }
+  .ks-content {
+    padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+  .ks-item:hover .ks-content { background: rgba(99,223,78,0.03); }
+  .ks-topic { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .ks-speaker { font-size: 12px; color: var(--text-secondary); }
+  .ks-speaker strong { color: var(--sn-green); font-weight: 600; }
+
+  /* ── Progress Bars ── */
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--wasabi), var(--sn-green));
+    transition: width 1.5s cubic-bezier(.22,.68,0,1);
+    width: 0;
+  }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+  .tab {
+    padding: 8px 18px; border-radius: 8px; border: none;
+    background: transparent; color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab:hover { background: var(--glass); color: var(--white); }
+  .tab.active { background: var(--wasabi-dim); color: var(--wasabi); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-item { opacity: 0; transform: translateY(16px); transition: all 0.5s cubic-bezier(.22,.68,0,1); }
+  .anim-item.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; padding: 40px 0 20px;
+    border-top: 1px solid var(--card-border); margin-top: 40px;
+    font-size: 11px; color: var(--text-secondary); line-height: 1.8;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .quick-stats { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: 1fr; }
+    .card-grid-2 { grid-template-columns: 1fr; }
+    .main { padding: 0 20px 60px; }
+    .topnav { padding: 0 20px; }
+    .topnav-links { display: none; }
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--infinite-blue-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--dark-teal); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sn-green); }
+
+  /* ── Toast notification ── */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 200;
+    background: var(--dark-teal); border: 1px solid var(--wasabi);
+    border-radius: 12px; padding: 16px 24px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.4s cubic-bezier(.22,.68,0,1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .toast-icon { font-size: 18px; }
+
+  /* ── Marquee ── */
+  .marquee-wrap {
+    overflow: hidden; background: var(--wasabi-dim);
+    border: 1px solid var(--card-border); border-radius: 10px;
+    padding: 10px 0; margin-bottom: 40px;
+  }
+  .marquee-track {
+    display: flex; gap: 48px; white-space: nowrap;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee-item {
+    font-size: 12px; font-weight: 600; color: var(--wasabi);
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb"></div><div class="orb"></div><div class="orb"></div>
+</div>
+
+<!-- ═══ Top Navigation ═══ -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <div class="sn-icon">SN</div>
+    <span>SAM Hub <span style="color: var(--wasabi); font-weight: 400;">| US Federal</span></span>
+  </div>
+  <div class="topnav-links">
+    <a href="#" class="active">Home</a>
+    <a href="#kbs">KBs</a>
+    <a href="#newhire">New Hire</a>
+    <a href="#training">Training</a>
+    <a href="#cve">CVEs</a>
+    <a href="#ks">Knowledge Share</a>
+  </div>
+  <div class="topnav-right">
+    <div class="topnav-time" id="liveClock"></div>
+    <div class="topnav-avatar">AE</div>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- ═══ Hero ═══ -->
+  <section class="hero">
+    <div class="hero-badge">
+      <div class="pulse"></div>
+      Federal SAM Team Resource Center
+    </div>
+    <h1>Your <span class="green">Mission-Ready</span><br>Command Center</h1>
+    <p>Centralized guidance, knowledge articles, training paths, and real-time event tracking for the US Federal SAM team.</p>
+    <div class="search-wrap">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="globalSearch" placeholder="Search KBs, training, CVEs, resources..." oninput="handleSearch(this.value)">
+    </div>
+  </section>
+
+  <!-- ═══ Scrolling Ticker ═══ -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marquee">
+      <span class="marquee-item">🔔 New KB: FedRAMP Authorization Checklist Updated</span>
+      <span class="marquee-item">📢 Mass Event: Q2 Compliance Audit — Prep Guide Available</span>
+      <span class="marquee-item">🎓 New Training: Zero Trust Architecture Deep Dive Now Live</span>
+      <span class="marquee-item">⚠️ CVE-2026-1847 — Critical — Patch Required by Apr 5</span>
+      <span class="marquee-item">🗓 Knowledge Share: Thu 3/26 @ 2pm ET — ITSM Best Practices</span>
+      <span class="marquee-item">✅ New Hire Cohort 7 Onboarding Kicked Off</span>
+      <!-- duplicate for seamless loop -->
+      <span class="marquee-item">🔔 New KB: FedRAMP Authorization Checklist Updated</span>
+      <span class="marquee-item">📢 Mass Event: Q2 Compliance Audit — Prep Guide Available</span>
+      <span class="marquee-item">🎓 New Training: Zero Trust Architecture Deep Dive Now Live</span>
+      <span class="marquee-item">⚠️ CVE-2026-1847 — Critical — Patch Required by Apr 5</span>
+      <span class="marquee-item">🗓 Knowledge Share: Thu 3/26 @ 2pm ET — ITSM Best Practices</span>
+      <span class="marquee-item">✅ New Hire Cohort 7 Onboarding Kicked Off</span>
+    </div>
+  </div>
+
+  <!-- ═══ Quick Stats ═══ -->
+  <div class="quick-stats">
+    <div class="stat-card anim-item">
+      <div class="stat-label">Active KBs</div>
+      <div class="stat-value" data-count="142">0</div>
+      <div class="stat-sub">+8 this month</div>
+    </div>
+    <div class="stat-card anim-item">
+      <div class="stat-label">Open CVEs</div>
+      <div class="stat-value" data-count="6">0</div>
+      <div class="stat-sub">2 critical</div>
+    </div>
+    <div class="stat-card anim-item">
+      <div class="stat-label">Training Courses</div>
+      <div class="stat-value" data-count="34">0</div>
+      <div class="stat-sub">12 recommended</div>
+    </div>
+    <div class="stat-card anim-item">
+      <div class="stat-label">Team Members</div>
+      <div class="stat-value" data-count="28">0</div>
+      <div class="stat-sub">4 new hires</div>
+    </div>
+  </div>
+
+  <!-- ═══ Section: Helpful KBs ═══ -->
+  <section class="section anim-item" id="kbs">
+    <div class="section-header">
+      <div class="section-title"><div class="icon">📚</div> Helpful Knowledge Base Articles</div>
+      <a href="#" class="section-action">View All KBs →</a>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterCards('kb', 'all', this)">All</button>
+      <button class="tab" onclick="filterCards('kb', 'process', this)">Process</button>
+      <button class="tab" onclick="filterCards('kb', 'technical', this)">Technical</button>
+      <button class="tab" onclick="filterCards('kb', 'compliance', this)">Compliance</button>
+    </div>
+    <div class="card-grid" id="kb-grid">
+      <div class="card" data-category="compliance" data-search="fedramp authorization boundary checklist compliance">
+        <span class="card-tag tag-kb">KB</span>
+        <div class="card-title">FedRAMP Authorization Boundary Checklist</div>
+        <div class="card-desc">Step-by-step guide for defining and documenting system authorization boundaries per NIST 800-53.</div>
+        <div class="card-meta"><span>Updated Mar 20</span><span class="dot"></span><span>Compliance</span></div>
+      </div>
+      <div class="card" data-category="process" data-search="incident escalation federal accounts process workflow">
+        <span class="card-tag tag-kb">KB</span>
+        <div class="card-title">Incident Escalation Workflow — Federal Accounts</div>
+        <div class="card-desc">Condensed escalation path for P1/P2 incidents including POC chain, SLA timelines, and comms templates.</div>
+        <div class="card-meta"><span>Updated Mar 14</span><span class="dot"></span><span>Process</span></div>
+      </div>
+      <div class="card" data-category="technical" data-search="cmdb configuration management data quality federal technical">
+        <span class="card-tag tag-kb">KB</span>
+        <span class="card-tag tag-hot">🔥 Popular</span>
+        <div class="card-title">CMDB Data Quality Governance for Federal</div>
+        <div class="card-desc">Best practices for maintaining CMDB accuracy, reconciliation rules, and audit-readiness for federal environments.</div>
+        <div class="card-meta"><span>Updated Mar 8</span><span class="dot"></span><span>Technical</span></div>
+      </div>
+      <div class="card" data-category="compliance" data-search="ato continuous monitoring compliance authorization operate">
+        <span class="card-tag tag-kb">KB</span>
+        <div class="card-title">ATO Continuous Monitoring Requirements</div>
+        <div class="card-desc">Key controls and evidence collection for maintaining continuous ATO status across federal deployments.</div>
+        <div class="card-meta"><span>Updated Feb 28</span><span class="dot"></span><span>Compliance</span></div>
+      </div>
+      <div class="card" data-category="process" data-search="change management cab federal process approval">
+        <span class="card-tag tag-kb">KB</span>
+        <div class="card-title">Change Management & CAB Process — Fed</div>
+        <div class="card-desc">Federal-specific CAB scheduling, risk assessment matrix, and expedited change request procedures.</div>
+        <div class="card-meta"><span>Updated Feb 20</span><span class="dot"></span><span>Process</span></div>
+      </div>
+      <div class="card" data-category="technical" data-search="zero trust architecture ztna servicenow technical integration">
+        <span class="card-tag tag-kb">KB</span>
+        <span class="card-tag tag-new">New</span>
+        <div class="card-title">Zero Trust Architecture Integration Guide</div>
+        <div class="card-desc">How ServiceNow aligns with federal zero trust mandates — identity, device, network, and workload pillars.</div>
+        <div class="card-meta"><span>Updated Mar 22</span><span class="dot"></span><span>Technical</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Section: New Hire Resources ═══ -->
+  <section class="section anim-item" id="newhire">
+    <div class="section-header">
+      <div class="section-title"><div class="icon">🚀</div> New Hire Resources</div>
+      <a href="#" class="section-action">Onboarding Checklist →</a>
+    </div>
+    <div class="card-grid" id="newhire-grid">
+      <div class="card" data-search="30 60 90 day plan onboarding new hire ramp">
+        <span class="card-tag tag-onboard">Onboarding</span>
+        <div class="card-title">30 / 60 / 90 Day Ramp Plan</div>
+        <div class="card-desc">Milestone-based onboarding plan with weekly goals, key contacts, and certification targets for new SAMs.</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Cohort 7 Progress</span><span>45%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="45"></div></div>
+        </div>
+      </div>
+      <div class="card" data-search="federal landscape primer agency structure government org chart">
+        <span class="card-tag tag-onboard">Onboarding</span>
+        <div class="card-title">Federal Landscape Primer</div>
+        <div class="card-desc">Agency hierarchy overview, key decision-makers by department, and federal buying cycle breakdown.</div>
+        <div class="card-meta"><span>Essential Reading</span><span class="dot"></span><span>Est. 25 min</span></div>
+      </div>
+      <div class="card" data-search="servicenow platform fundamentals basics product overview modules">
+        <span class="card-tag tag-onboard">Onboarding</span>
+        <div class="card-title">ServiceNow Platform Fundamentals</div>
+        <div class="card-desc">Core platform modules, navigation, and key features every new SAM needs before their first customer call.</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Completion Rate</span><span>78%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="78"></div></div>
+        </div>
+      </div>
+      <div class="card" data-search="tools access setup accounts vpn systems environment dev">
+        <span class="card-tag tag-onboard">Onboarding</span>
+        <div class="card-title">Tools & Access Setup Guide</div>
+        <div class="card-desc">System access requests, VPN configuration, required tool installations, and dev environment setup instructions.</div>
+        <div class="card-meta"><span>IT Checklist</span><span class="dot"></span><span>Complete Day 1</span></div>
+      </div>
+      <div class="card" data-search="key contacts directory stakeholder team roster federal who to call">
+        <span class="card-tag tag-onboard">Onboarding</span>
+        <div class="card-title">Key Contacts & Team Directory</div>
+        <div class="card-desc">Your go-to roster of team leads, escalation contacts, SMEs by product, and regional federal liaisons.</div>
+        <div class="card-meta"><span>Bookmark This</span><span class="dot"></span><span>Always Current</span></div>
+      </div>
+      <div class="card" data-search="federal terminology glossary acronyms jargon dictionary government">
+        <span class="card-tag tag-onboard">Onboarding</span>
+        <span class="card-tag tag-new">New</span>
+        <div class="card-title">Federal Terminology Glossary</div>
+        <div class="card-desc">Acronym decoder and terminology guide — from ATO to ZTNA. Searchable reference for federal jargon.</div>
+        <div class="card-meta"><span>Reference</span><span class="dot"></span><span>200+ terms</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Section: Recommended Training ═══ -->
+  <section class="section anim-item" id="training">
+    <div class="section-header">
+      <div class="section-title"><div class="icon">🎓</div> Recommended Training</div>
+      <a href="#" class="section-action">Training Catalog →</a>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterCards('training', 'all', this)">All</button>
+      <button class="tab" onclick="filterCards('training', 'required', this)">Required</button>
+      <button class="tab" onclick="filterCards('training', 'recommended', this)">Recommended</button>
+      <button class="tab" onclick="filterCards('training', 'advanced', this)">Advanced</button>
+    </div>
+    <div class="card-grid" id="training-grid">
+      <div class="card" data-category="required" data-search="itsm fundamentals service management required training basics certification">
+        <span class="card-tag tag-training">Required</span>
+        <div class="card-title">ITSM Fundamentals Certification</div>
+        <div class="card-desc">Mandatory certification covering incident, problem, change, and request management within ServiceNow.</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Your Progress</span><span>100%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="100"></div></div>
+        </div>
+      </div>
+      <div class="card" data-category="required" data-search="security operations secops siem soar required federal compliance training">
+        <span class="card-tag tag-training">Required</span>
+        <div class="card-title">SecOps for Federal — Core Path</div>
+        <div class="card-desc">Security Operations module deep-dive tailored for federal compliance requirements and SIEM integration.</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Your Progress</span><span>62%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="62"></div></div>
+        </div>
+      </div>
+      <div class="card" data-category="recommended" data-search="now assist ai generative recommended training servicenow">
+        <span class="card-tag tag-training">Recommended</span>
+        <span class="card-tag tag-new">New</span>
+        <div class="card-title">Now Assist & AI Capabilities</div>
+        <div class="card-desc">Learn how Now Assist and generative AI features work within the ServiceNow platform — use cases and guardrails.</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Your Progress</span><span>15%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="15"></div></div>
+        </div>
+      </div>
+      <div class="card" data-category="advanced" data-search="zero trust architecture ztna advanced training deep dive implementation">
+        <span class="card-tag tag-training">Advanced</span>
+        <span class="card-tag tag-hot">🔥 Trending</span>
+        <div class="card-title">Zero Trust Architecture Deep Dive</div>
+        <div class="card-desc">Advanced course on ZTA implementation, federal mandate alignment, and ServiceNow's role in zero trust posture.</div>
+        <div class="card-meta"><span>4 hours</span><span class="dot"></span><span>Adv. Certification</span></div>
+      </div>
+      <div class="card" data-category="recommended" data-search="value selling roi business case recommended training federal">
+        <span class="card-tag tag-training">Recommended</span>
+        <div class="card-title">Value Selling for Federal</div>
+        <div class="card-desc">Build compelling ROI narratives for government buyers. Includes BVA frameworks and federal procurement language.</div>
+        <div class="card-meta"><span>2.5 hours</span><span class="dot"></span><span>Recommended</span></div>
+      </div>
+      <div class="card" data-category="advanced" data-search="grc governance risk compliance advanced training audit">
+        <span class="card-tag tag-training">Advanced</span>
+        <div class="card-title">GRC & Compliance Automation</div>
+        <div class="card-desc">Advanced governance, risk, and compliance module training — policy lifecycle, audit management, and risk scoring.</div>
+        <div class="card-meta"><span>3 hours</span><span class="dot"></span><span>Specialist Track</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Section: CVEs & Mass Events ═══ -->
+  <section class="section anim-item" id="cve">
+    <div class="section-header">
+      <div class="section-title"><div class="icon">⚠️</div> CVEs & Mass Events</div>
+      <a href="#" class="section-action">Event Log →</a>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterTable('all', this)">All</button>
+      <button class="tab" onclick="filterTable('cve', this)">CVEs</button>
+      <button class="tab" onclick="filterTable('mass', this)">Mass Events</button>
+    </div>
+    <div class="cve-table-wrap">
+      <table class="cve-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="cve-tbody">
+          <tr data-type="cve">
+            <td style="font-weight:600; color: var(--wasabi);">CVE-2026-1847</td>
+            <td>Remote code execution in authentication module</td>
+            <td>CVE</td>
+            <td><span class="severity sev-critical">Critical</span></td>
+            <td><span class="status-badge status-active">Active</span></td>
+            <td>Mar 21</td>
+          </tr>
+          <tr data-type="mass">
+            <td style="font-weight:600; color: var(--wasabi);">ME-2026-042</td>
+            <td>Q2 Federal compliance audit preparation</td>
+            <td>Mass Event</td>
+            <td><span class="severity sev-high">High</span></td>
+            <td><span class="status-badge status-active">Active</span></td>
+            <td>Mar 18</td>
+          </tr>
+          <tr data-type="cve">
+            <td style="font-weight:600; color: var(--wasabi);">CVE-2026-1790</td>
+            <td>Privilege escalation in RBAC policy engine</td>
+            <td>CVE</td>
+            <td><span class="severity sev-high">High</span></td>
+            <td><span class="status-badge status-monitoring">Monitoring</span></td>
+            <td>Mar 12</td>
+          </tr>
+          <tr data-type="mass">
+            <td style="font-weight:600; color: var(--wasabi);">ME-2026-038</td>
+            <td>Agency-wide ITSM migration window — DoD</td>
+            <td>Mass Event</td>
+            <td><span class="severity sev-medium">Medium</span></td>
+            <td><span class="status-badge status-monitoring">Monitoring</span></td>
+            <td>Mar 5</td>
+          </tr>
+          <tr data-type="cve">
+            <td style="font-weight:600; color: var(--wasabi);">CVE-2026-1685</td>
+            <td>XSS vulnerability in custom portal widgets</td>
+            <td>CVE</td>
+            <td><span class="severity sev-medium">Medium</span></td>
+            <td><span class="status-badge status-resolved">Resolved</span></td>
+            <td>Feb 28</td>
+          </tr>
+          <tr data-type="mass">
+            <td style="font-weight:600; color: var(--wasabi);">ME-2026-031</td>
+            <td>FedRAMP High baseline controls update rollout</td>
+            <td>Mass Event</td>
+            <td><span class="severity sev-high">High</span></td>
+            <td><span class="status-badge status-resolved">Resolved</span></td>
+            <td>Feb 15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ Section: Knowledge Share ═══ -->
+  <section class="section anim-item" id="ks">
+    <div class="section-header">
+      <div class="section-title"><div class="icon">💡</div> Knowledge Share Sessions</div>
+      <a href="#" class="section-action">Full Calendar →</a>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div>
+        <h3 style="font-size: 14px; color: var(--wasabi); margin-bottom: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Upcoming</h3>
+        <div class="ks-timeline">
+          <div class="ks-item">
+            <div class="ks-date"><div class="day">26</div><div class="month">Mar</div><div class="ks-dot"></div></div>
+            <div class="ks-content">
+              <div class="ks-topic">ITSM Best Practices for Federal Environments</div>
+              <div class="ks-speaker">Presented by <strong>Sarah Chen</strong> · 2:00 PM ET</div>
+            </div>
+          </div>
+          <div class="ks-item">
+            <div class="ks-date"><div class="day">02</div><div class="month">Apr</div><div class="ks-dot"></div></div>
+            <div class="ks-content">
+              <div class="ks-topic">Now Assist Demo: Federal Use Cases</div>
+              <div class="ks-speaker">Presented by <strong>Marcus Williams</strong> · 1:00 PM ET</div>
+            </div>
+          </div>
+          <div class="ks-item">
+            <div class="ks-date"><div class="day">09</div><div class="month">Apr</div><div class="ks-dot"></div></div>
+            <div class="ks-content">
+              <div class="ks-topic">Customer Story: DoD ITSM Transformation</div>
+              <div class="ks-speaker">Presented by <strong>Lt. Col. Amy Park</strong> · 3:00 PM ET</div>
+            </div>
+          </div>
+          <div class="ks-item">
+            <div class="ks-date"><div class="day">16</div><div class="month">Apr</div><div class="ks-dot"></div></div>
+            <div class="ks-content">
+              <div class="ks-topic">Competitive Intel: Salesforce vs. ServiceNow in Fed</div>
+              <div class="ks-speaker">Presented by <strong>Jason Torres</strong> · 2:30 PM ET</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Recent Recordings</h3>
+        <div class="card-grid" style="grid-template-columns: 1fr; gap: 12px;">
+          <div class="card" style="padding: 16px 20px;" data-search="zero trust recording knowledge share session replay">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div class="card-title" style="font-size: 14px; margin-bottom: 2px;">Zero Trust & ServiceNow Deep Dive</div>
+                <div class="card-meta"><span>Mar 19</span><span class="dot"></span><span>42 min</span><span class="dot"></span><span>👁 87 views</span></div>
+              </div>
+              <span style="color: var(--wasabi); font-size: 22px; cursor: pointer;">▶</span>
+            </div>
+          </div>
+          <div class="card" style="padding: 16px 20px;" data-search="value engineering bva recording knowledge share session">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div class="card-title" style="font-size: 14px; margin-bottom: 2px;">Value Engineering: Building BVAs That Win</div>
+                <div class="card-meta"><span>Mar 12</span><span class="dot"></span><span>38 min</span><span class="dot"></span><span>👁 124 views</span></div>
+              </div>
+              <span style="color: var(--wasabi); font-size: 22px; cursor: pointer;">▶</span>
+            </div>
+          </div>
+          <div class="card" style="padding: 16px 20px;" data-search="fedramp authorization recording knowledge share session compliance">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div class="card-title" style="font-size: 14px; margin-bottom: 2px;">FedRAMP High: What Changed in 2026</div>
+                <div class="card-meta"><span>Mar 5</span><span class="dot"></span><span>55 min</span><span class="dot"></span><span>👁 203 views</span></div>
+              </div>
+              <span style="color: var(--wasabi); font-size: 22px; cursor: pointer;">▶</span>
+            </div>
+          </div>
+          <div class="card" style="padding: 16px 20px;" data-search="secops siem federal recording knowledge share session">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div class="card-title" style="font-size: 14px; margin-bottom: 2px;">SecOps + SIEM: Federal Success Patterns</div>
+                <div class="card-meta"><span>Feb 26</span><span class="dot"></span><span>48 min</span><span class="dot"></span><span>👁 156 views</span></div>
+              </div>
+              <span style="color: var(--wasabi); font-size: 22px; cursor: pointer;">▶</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="footer">
+    ServiceNow Confidential — For Internal Use Only<br>
+    &copy; 2026 ServiceNow, Inc. All rights reserved. ServiceNow, the ServiceNow logo, Now, and other ServiceNow marks are trademarks and/or registered trademarks of ServiceNow, Inc.<br>
+    <span style="color: var(--wasabi); font-weight: 500;">SAM Hub v2.0</span> · Built for the US Federal SAM Team
+  </footer>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toastMsg">Welcome back!</span>
+</div>
+
+<script>
+  // ─── Live Clock ───
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('liveClock').textContent = now.toLocaleString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ─── Scroll Animations ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.anim-item').forEach(el => observer.observe(el));
+
+  // ─── Counting Animation ───
+  function animateCounters() {
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.dataset.count);
+      let current = 0;
+      const step = Math.ceil(target / 40);
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = current;
+      }, 30);
+    });
+  }
+  setTimeout(animateCounters, 600);
+
+  // ─── Progress Bars ───
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+      bar.style.width = bar.dataset.width + '%';
+    });
+  }, 800);
+
+  // ─── Tab Filtering (Cards) ───
+  function filterCards(section, category, btn) {
+    const grid = document.getElementById(section + '-grid');
+    const cards = grid.querySelectorAll('.card');
+    // Update tab styling
+    btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    cards.forEach(card => {
+      if (category === 'all' || card.dataset.category === category) {
+        card.style.display = '';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(8px)';
+        setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'translateY(0)'; card.style.transition = 'all 0.3s ease'; }, 50);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // ─── Tab Filtering (CVE Table) ───
+  function filterTable(type, btn) {
+    btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#cve-tbody tr').forEach(row => {
+      row.style.display = (type === 'all' || row.dataset.type === type) ? '' : 'none';
+    });
+  }
+
+  // ─── Global Search ───
+  function handleSearch(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.card').forEach(card => {
+      const searchText = (card.dataset.search || '') + ' ' + card.textContent.toLowerCase();
+      if (!q || searchText.includes(q)) {
+        card.style.display = '';
+        card.style.opacity = '1';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    // Also filter CVE table
+    document.querySelectorAll('#cve-tbody tr').forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
+  }
+
+  // ─── Toast ───
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // ─── Card click interactions ───
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+      const title = card.querySelector('.card-title')?.textContent || 'Resource';
+      showToast('Opening: ' + title);
+    });
+  });
+
+  // ─── Smooth scroll for nav links ───
+  document.querySelectorAll('.topnav-links a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (href.startsWith('#') && href.length > 1) {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.topnav-links a').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  });
+
+  // Welcome toast
+  setTimeout(() => showToast('Welcome to the SAM Hub!'), 1200);
+</script>
+</body>
+</html>
